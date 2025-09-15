@@ -1,0 +1,32 @@
+{
+  "name": "site-roblox-robux",
+  "version": "1.0.0",
+  "description": "Site estático com servidor Express seguro que redireciona para compra oficial de Robux.",
+  "main": "Backend.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node Backend.js",
+    "dev": "nodemon Backend.js"
+  },
+  "keywords": ["roblox", "robux", "loja", "express"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "compression": "^1.7.4",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.3.0",
+    "helmet": "^7.0.0",
+    "morgan": "^1.10.0",
+    "axios": "^1.7.2",
+    "bcrypt": "^5.1.1",
+    "cookie-parser": "^1.4.6",
+    "express-session": "^1.17.3",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
+
