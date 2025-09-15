@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Registro</title>
+    <style>body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;margin:24px;max-width:480px}form{display:grid;gap:12px}.error{color:#ef4444}</style>
+  </head>
+  <body>
+    <h1>Crie sua conta</h1>
+    <form id="formRegister">
+      <label>Email<br><input name="email" type="email" required></label>
+      <label>Senha<br><input name="password" type="password" minlength="6" required></label>
+      <button type="submit">Registrar</button>
+    </form>
+    <p>Já tem conta? <a href="/login.html">Entrar</a></p>
+    <p class="error" id="err"></p>
+    <script>
+      const form = document.getElementById('formRegister');
+      const err = document.getElementById('err');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.textContent='';
+        const formData = new FormData(form);
+        const body = Object.fromEntries(formData.entries());
+        try {
+          const res = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Erro');
+          location.href = '/home';
+        } catch (e) { err.textContent = e.message; }
+      });
+    </script>
+  </body>
+  </html>
+
