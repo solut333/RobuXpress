@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home - Comprar Robux</title>
+    <style>
+      :root { --bg:#0f1115; --card:#151823; --fg:#eef2ff; --muted:#a5b4fc; --accent:#22c55e; }
+      * { box-sizing: border-box; }
+      body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:var(--fg)}
+      .container{max-width:960px;margin:0 auto;padding:24px}
+      header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+      nav a{color:var(--muted);text-decoration:none;margin-left:16px}
+      .hero{background:linear-gradient(180deg, rgba(34,197,94,0.12), transparent 50%), var(--card); padding:24px; border-radius:16px; border:1px solid #1f2330}
+      .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px}
+      .card{border:1px solid #1f2330;background:var(--card);color:var(--fg);border-radius:12px;padding:16px}
+      .btn{display:inline-block;background:var(--accent);color:#07120a;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700}
+      .qr{margin-top:16px}
+      img{max-width:280px}
+      .error{color:#ef4444}
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div><strong>RobuXpress</strong></div>
+        <nav>
+          <a href="/home">Início</a>
+          <a href="/privacy.html">Privacidade</a>
+          <a href="/terms.html">Termos</a>
+          <a href="/cookies.html">Cookies</a>
+          <a class="btn" href="#" id="logout">Sair</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <h1>Comprar Robux com Pix (PagSeguro)</h1>
+        <p>Escolha um pacote para gerar o QR Code Pix. Após o pagamento, acompanhe o status pelo suporte.</p>
+        <div class="plans">
+          <button class="card" data-amount="4.90">80 Robux - R$ 4,90</button>
+          <button class="card" data-amount="24.90">400 Robux - R$ 24,90</button>
+          <button class="card" data-amount="49.90">800 Robux - R$ 49,90</button>
+          <button class="card" data-amount="99.90">1700 Robux - R$ 99,90</button>
+        </div>
+      </section>
+
+      <div class="qr" id="qr"></div>
+      <p class="error" id="err"></p>
+    </div>
+
+    <script>
+      const logoutBtn = document.getElementById('logout');
+      logoutBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        await fetch('/api/auth/logout', { method: 'POST' });
+        location.href = '/';
+      });
+
+      const plans = document.querySelectorAll('.plans .card');
+      const qr = document.getElementById('qr');
+      const err = document.getElementById('err');
+      plans.forEach(btn => btn.addEventListener('click', async () => {
+        err.textContent='';
+        qr.innerHTML='Gerando cobrança Pix...';
+        try {
+          const amount = Number(btn.dataset.amount);
+          const res = await fetch('/api/pagamentos/pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount, description: `Pacote Robux R$ ${amount.toFixed(2)}` }) });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Erro');
+          const emv = data.charge?.point_of_interaction?.qr_code || data.charge?.qr_code || data.charge?.emv || '';
+          const qrImage = data.charge?.point_of_interaction?.qr_code_base64 || data.charge?.qr_code_base64 || '';
+          if (qrImage) {
+            qr.innerHTML = `<img alt="QR Code Pix" src="data:image/png;base64,${qrImage}"><p>Ou copie o código Pix:</p><textarea style="width:100%" rows="4">${emv}</textarea>`;
+          } else if (emv) {
+            qr.innerHTML = `<p>Copie e cole no seu app do banco:</p><textarea style="width:100%" rows="4">${emv}</textarea>`;
+          } else {
+            qr.textContent = 'Cobrança criada. Verifique seu app para QR Code.';
+          }
+        } catch (e) {
+          err.textContent = e.message;
+          qr.textContent='';
+        }
+      }));
+    </script>
+  </body>
+  </html>
+

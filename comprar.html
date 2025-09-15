@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Comprar Robux</title>
+    <style>
+      body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;margin:24px;max-width:720px}
+      .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+      .card{border:1px solid #ddd;border-radius:12px;padding:16px}
+      .qr{margin-top:16px}
+      .error{color:#ef4444}
+      img{max-width:260px}
+    </style>
+  </head>
+  <body>
+    <h1>Escolha seu pacote</h1>
+    <div class="plans">
+      <button class="card" data-amount="4.90">80 Robux - R$ 4,90</button>
+      <button class="card" data-amount="24.90">400 Robux - R$ 24,90</button>
+      <button class="card" data-amount="49.90">800 Robux - R$ 49,90</button>
+      <button class="card" data-amount="99.90">1700 Robux - R$ 99,90</button>
+    </div>
+    <div class="qr" id="qr"></div>
+    <p class="error" id="err"></p>
+    <p><a href="/">Voltar</a> · <a href="/login.html">Trocar conta</a></p>
+    <script>
+      const plans = document.querySelectorAll('.plans .card');
+      const qr = document.getElementById('qr');
+      const err = document.getElementById('err');
+      plans.forEach(btn => btn.addEventListener('click', async () => {
+        err.textContent='';
+        qr.innerHTML='Gerando cobrança Pix...';
+        try {
+          const amount = Number(btn.dataset.amount);
+          const res = await fetch('/api/pagamentos/pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount, description: `Pacote Robux R$ ${amount.toFixed(2)}` }) });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Erro');
+          const emv = data.charge?.point_of_interaction?.qr_code || data.charge?.qr_code || data.charge?.emv || '';
+          const qrImage = data.charge?.point_of_interaction?.qr_code_base64 || data.charge?.qr_code_base64 || '';
+          if (qrImage) {
+            qr.innerHTML = `<img alt="QR Code Pix" src="data:image/png;base64,${qrImage}"><p>Ou copie o código Pix:</p><textarea style="width:100%" rows="4">${emv}</textarea>`;
+          } else if (emv) {
+            qr.innerHTML = `<p>Copie e cole no seu app do banco:</p><textarea style="width:100%" rows="4">${emv}</textarea>`;
+          } else {
+            qr.textContent = 'Cobrança criada. Verifique seu app para QR Code.';
+          }
+        } catch (e) {
+          err.textContent = e.message;
+          qr.textContent='';
+        }
+      }));
+    </script>
+  </body>
+  </html>
+
